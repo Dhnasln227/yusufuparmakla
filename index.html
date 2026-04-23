@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yusuf Taştan</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle, #2c3e50 0%, #000000 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .header {
+            flex: 0 1 auto;
+            padding: 2vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .counter-container {
+            background: linear-gradient(45deg, #ff0055, #ff4757);
+            padding: 1vh 5vw;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.5);
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #score-num {
+            font-size: clamp(2rem, 10vh, 5rem);
+            font-weight: 900;
+            display: block;
+            line-height: 1;
+        }
+
+        .game-viewport {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh;
+            position: relative;
+        }
+
+        .target-wrapper {
+            position: relative;
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #target-img {
+            max-width: 90vw;
+            max-height: 75vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 25px;
+            border: 0.5vh solid #ff0055;
+            cursor: crosshair;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+            transition: transform 0.05s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* YAVAŞLATILMIŞ İKON VE YAZI ANİMASYONU */
+        .poke-item {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1000;
+            text-align: center;
+            /* Süre 1.5s yapıldı, akış yumuşatıldı */
+            animation: slowFlyUp 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slowFlyUp {
+            0% { 
+                transform: scale(0) translate(-50%, -50%); 
+                opacity: 0; 
+            }
+            15% { 
+                transform: scale(1.4) translate(-50%, -80%); 
+                opacity: 1; 
+            }
+            80% {
+                opacity: 1; /* Yazının uzun süre görünür kalması için */
+            }
+            100% { 
+                transform: scale(1.1) translate(-50%, -300px); 
+                opacity: 0; 
+            }
+        }
+
+        .emoji-blast {
+            font-size: clamp(2.5rem, 9vh, 6rem);
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.6));
+            margin-bottom: 5px;
+        }
+
+        .reaction-bubble {
+            background: #ffff00;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: clamp(16px, 3.5vh, 28px);
+            white-space: nowrap;
+            box-shadow: 6px 6px 0 #ff0055;
+            display: inline-block;
+        }
+
+        .screen-shake {
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(4px, 4px); }
+            50% { transform: translate(-4px, -4px); }
+            100% { transform: translate(4px, -4px); }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <div class="header">
+        <div class="counter-container">
+            <span style="font-size: clamp(10px, 1.5vh, 16px); opacity: 0.8; letter-spacing: 2px;">Dokuma Sayısı</span>
+            <b id="score-num">0</b>
+        </div>
+    </div>
+
+    <div class="game-viewport">
+        <div class="target-wrapper" id="game-zone">
+            <img src="arkadas.jpg" alt="Hedef" id="target-img">
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const img = document.getElementById('target-img');
+        const scoreDisplay = document.getElementById('score-num');
+        const gameZone = document.getElementById('game-zone');
+        const body = document.getElementById('main-body');
+
+        const phrases = ["AHHH!", "YAVAŞ!", "OFF!", "BİR DAHA!", "SERT!", "YUSUFFF!", "PARMAKLAA!", "AZDIM!", "ISIR BENİ!", "GELİYORRR!"];
+        const emojis = ["👉", "💦", "👅", "🔥", "🍑", "🍌", "🔞", "🥵", "🖕"];
+
+        function triggerPoke(e) {
+            score++;
+            scoreDisplay.innerText = score;
+
+            // Darbe Efekti
+            img.style.transform = 'scale(0.9) translateY(10px)';
+            body.classList.add('screen-shake');
+            
+            setTimeout(() => {
+                img.style.transform = 'scale(1) translateY(0)';
+                body.classList.remove('screen-shake');
+            }, 80);
+
+            const effectDiv = document.createElement('div');
+            effectDiv.className = 'poke-item';
+            
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            const randomText = phrases[Math.floor(Math.random() * phrases.length)];
+
+            effectDiv.innerHTML = `
+                <div class="emoji-blast">${randomEmoji}</div>
+                <div class="reaction-bubble">${randomText}</div>
+            `;
+
+            const rect = gameZone.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            effectDiv.style.left = `${x}px`;
+            effectDiv.style.top = `${y}px`;
+
+            gameZone.appendChild(effectDiv);
+
+            // Animasyon süresi 1.5s olduğu için temizleme süresini de uzattık
+            setTimeout(() => effectDiv.remove(), 1500);
+        }
+
+        img.addEventListener('mousedown', triggerPoke);
+
+        window.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            let i = 0;
+            const combo = setInterval(() => {
+                triggerPoke(e);
+                i++;
+                if(i > 4) clearInterval(combo);
+            }, 70);
+        });
+    </script>
+</body>
+</html>
